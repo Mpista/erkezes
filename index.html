@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<script src="https://unpkg.com/html5-qrcode"></script>
+
+<style>
+body{
+    font-family:Arial,sans-serif;
+    text-align:center;
+    padding:20px;
+}
+
+#reader{
+    width:100%;
+    max-width:500px;
+    margin:auto;
+}
+
+#status{
+    margin-top:20px;
+    font-size:20px;
+}
+</style>
+
+</head>
+<body>
+
+<h2>QR Check-In</h2>
+
+<div id="reader"></div>
+
+<div id="status">Kamera indítása...</div>
+
+<script>
+
+const API_URL = "https://script.google.com/macros/s/AKfycbwzIqmQ4QX-1OelEjEnGmhErInI6Ia0qjRE8_M-1i1Lr5yuc-WjqlTtZHRQQrl8S2nv/exec";
+
+let lastScan = "";
+
+function onScanSuccess(decodedText){
+
+    if(lastScan === decodedText){
+        return;
+    }
+
+    lastScan = decodedText;
+
+    document.getElementById("status").innerHTML =
+        "Mentés: " + decodedText;
+
+    fetch(API_URL,{
+        method:"POST",
+        body:JSON.stringify({
+            name:decodedText
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+
+        document.getElementById("status").innerHTML =
+            "✓ Rögzítve: " + decodedText;
+
+        setTimeout(()=>{
+            lastScan="";
+        },3000);
+
+    })
+    .catch(error => {
+
+        document.getElementById("status").innerHTML =
+            "Hiba: " + error;
+
+    });
+}
+
+const scanner = new Html5QrcodeScanner(
+    "reader",
+    {
+        fps:10,
+        qrbox:250
+    }
+);
+
+scanner.render(onScanSuccess);
+
+</script>
+
+</body>
+</html>
